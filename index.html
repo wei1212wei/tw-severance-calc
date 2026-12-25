@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2027 台灣新制資遣費、離職預告期、非自願離職失業給付＆提早就業津貼計算機</title>
+  <meta name="description" content="依勞動部勞退新制官方公式試算資遣費（含畸零日數/30比例與6個月上限）、勞基法第16條離職預告期與預告工資、2026/2027就保上限（45,800／50,600）失業給付60%~80%與提早就業獎助津貼，附和平離職信與非自願離職權益確認話術。100%純瀏覽器本機運作，薪資資料絕不上傳。" />
+  <link rel="canonical" href="https://wei1212wei.github.io/tw-severance-calc/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="2027 台灣新制資遣費、離職預告期＆失業給付計算機（純本機免上傳）" />
+  <meta property="og:description" content="秒算勞退新制資遣費、預告工資、未休特休折現、失業給付 60%–80%（支援 2027 就保上限 50,600）與提早就業獎助津貼，一鍵複製離職信與資遣權益確認訊息。" />
+  <meta property="og:url" content="https://wei1212wei.github.io/tw-severance-calc/" />
+  <style>
+    :root {
+      --bg:#0b1120; --panel:#0f172a; --card:#111c30; --border:#1e293b;
+      --ink:#f1f5f9; --muted:#94a3b8; --teal:#14b8a6; --amber:#fbbf24;
+      --ok:#34d399; --danger:#f87171;
+    }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft JhengHei","Noto Sans TC",sans-serif; background:var(--bg); color:var(--ink); line-height:1.6; }
+    .topbar { background:#020617; border-bottom:1px solid #1e293b; padding:10px 16px; font-size:13px; }
+    .topbar-inner { max-width:1240px; margin:0 auto; display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px 16px; align-items:center; }
+    .topbar a { color:#cbd5e1; text-decoration:none; font-weight:600; margin-right:12px; }
+    .topbar a:hover, .topbar a.active { color:#5eead4; }
+    .wrap { max-width:1240px; margin:0 auto; padding:24px 16px 64px; }
+    .badge { display:inline-block; background:#134e4a; color:#5eead4; border:1px solid #0f766e; font-size:12px; font-weight:700; padding:3px 10px; border-radius:999px; margin-bottom:10px; }
+    h1 { margin:0 0 8px; font-size:clamp(22px,3.3vw,32px); letter-spacing:-0.01em; }
+    .sub { margin:0 0 20px; color:var(--muted); max-width:880px; font-size:14.5px; }
+    .grid { display:grid; grid-template-columns:460px 1fr; gap:20px; align-items:start; }
+    @media (max-width:960px) { .grid { grid-template-columns:1fr; } }
+    .panel { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:18px; margin-bottom:16px; }
+    .panel h2 { margin:0 0 12px; font-size:16px; color:#e2e8f0; }
+    .row2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+    .row3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; }
+    @media (max-width:520px) { .row2, .row3 { grid-template-columns:1fr; } }
+    label { display:block; font-size:12.5px; font-weight:700; color:#cbd5e1; margin-bottom:5px; }
+    .field { margin-bottom:12px; }
+    input[type="number"], input[type="date"], select {
+      width:100%; background:#020617; color:var(--ink); border:1px solid #334155;
+      border-radius:8px; padding:9px 10px; font-size:14px; font-family:inherit;
+    }
+    .hint { font-size:12px; color:var(--muted); margin-top:4px; }
+    .check-row { display:flex; align-items:center; gap:8px; font-size:13px; color:#cbd5e1; margin:8px 0 12px; }
+    .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(175px,1fr)); gap:12px; margin-bottom:16px; }
+    .kpi { background:#020617; border:1px solid #1e293b; border-radius:12px; padding:14px; }
+    .kpi.highlight { border-color:#14b8a6; background:linear-gradient(180deg,#082f49 0%,#020617 100%); }
+    .kpi-l { font-size:12px; color:var(--muted); font-weight:700; }
+    .kpi-v { font-size:24px; font-weight:800; color:#f8fafc; margin:4px 0 2px; font-variant-numeric:tabular-nums; }
+    .kpi-v.teal { color:#5eead4; } .kpi-v.amber { color:#fbbf24; } .kpi-v.ok { color:#34d399; }
+    .kpi-s { font-size:12px; color:var(--muted); }
+    table.detail { width:100%; border-collapse:collapse; font-size:13.5px; }
+    table.detail td { padding:9px 8px; border-bottom:1px solid #1e293b; }
+    table.detail td.num { text-align:right; font-variant-numeric:tabular-nums; font-weight:600; }
+    table.detail tr.total td { font-weight:800; color:#5eead4; border-top:2px solid #334155; border-bottom:none; font-size:14.5px; }
+    .alert-box { background:rgba(251,191,36,0.1); border:1px solid rgba(251,191,36,0.35); color:#fde68a; border-radius:10px; padding:11px 13px; font-size:13px; margin-bottom:14px; }
+    .tabs { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px; }
+    .tab-btn { background:#020617; color:#cbd5e1; border:1px solid #334155; border-radius:8px; padding:7px 12px; font-size:13px; font-weight:700; cursor:pointer; }
+    .tab-btn.active { background:#0f766e; border-color:#14b8a6; color:#f0fdfa; }
+    textarea.script-box { width:100%; background:#020617; color:#e2e8f0; border:1px solid #334155; border-radius:10px; padding:12px; font-size:13.5px; line-height:1.6; font-family:inherit; resize:vertical; }
+    .actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
+    .btn { background:#1e293b; color:#e2e8f0; border:1px solid #334155; border-radius:8px; padding:9px 14px; font-size:13px; font-weight:700; cursor:pointer; text-decoration:none; display:inline-flex; align-items:center; gap:6px; }
+    .btn:hover { background:#334155; }
+    .btn-primary { background:#0f766e; border-color:#14b8a6; color:#f0fdfa; }
+    .btn-amber { background:#d97706; border-color:#f59e0b; color:#0f172a; }
+    .toast { font-size:12.5px; color:#5eead4; min-height:18px; margin-top:6px; }
+    .cta-box { background:linear-gradient(135deg,#0f172a 0%,#13313b 100%); border:1px solid #fbbf24; border-radius:14px; padding:18px 20px; margin-top:20px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:14px; }
+    .cta-box h3 { margin:0 0 4px; font-size:16px; color:#fde68a; }
+    .cta-box p { margin:0; font-size:13.5px; color:#e2e8f0; max-width:740px; }
+    footer { margin-top:32px; padding-top:16px; border-top:1px solid var(--border); font-size:12.5px; color:var(--muted); display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; }
+    footer a { color:#94a3b8; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <strong>台灣上班族本機免費工具箱 · 25 款零上傳工具</strong>
+      <nav>
+        <a href="https://wei1212wei.github.io/?lang=zh">🏠 全部 25 款工具</a>
+        <a href="https://wei1212wei.github.io/tw-severance-calc/" class="active">📋 資遣費＆失業給付</a>
+        <a href="https://wei1212wei.github.io/tw-year-end-calc/">🧧 年終與特休</a>
+        <a href="https://wei1212wei.github.io/tw-salary-calc/">💵 薪資＆加班費</a>
+        <a href="https://wei1212wei.github.io/tw-rent-electricity-calc/">⚡ 租屋電費＆省稅</a>
+        <a href="https://wei1212wei.github.io/tw-id-watermark/">🛡️ 證件浮水印</a>
+      </nav>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="badge">100% 瀏覽器本機運算 · 薪資與年資絕不上傳 · 依勞動部新制公式</div>
+    <h1>2027 台灣新制資遣費、離職預告期＆失業給付計算機</h1>
+    <p class="sub">輸入到職與離職日，自動依《勞退條例》第 12 條公式試算新制資遣費、勞基法第 16 條預告期／預告工資／有薪謀職假，以及非自願離職失業給付（支援 2027 就保上限 50,600 元）與提早就業獎助津貼。</p>
+
+    <div class="grid">
+      <!-- LEFT: INPUTS -->
+      <div class="panel">
+        <h2>1. 年資與薪資資料</h2>
+
+        <div class="row2">
+          <div class="field">
+            <label for="startDate">到職日（自動換算年資）</label>
+            <input type="date" id="startDate" value="2023-07-01" />
+          </div>
+          <div class="field">
+            <label for="endDate">預計離職生效日</label>
+            <input type="date" id="endDate" value="2027-01-16" />
+          </div>
+        </div>
+
+        <div class="row3">
+          <div class="field">
+            <label for="years">年資（年）</label>
+            <input type="number" id="years" value="3" min="0" max="50" />
+          </div>
+          <div class="field">
+            <label for="months">畸零月數</label>
+            <input type="number" id="months" value="6" min="0" max="11" />
+          </div>
+          <div class="field">
+            <label for="days">畸零日數</label>
+            <input type="number" id="days" value="15" min="0" max="30" />
+          </div>
+        </div>
+
+        <div class="row2">
+          <div class="field">
+            <label for="avgMonthlyWage">離職前 6 個月平均工資（元）</label>
+            <input type="number" id="avgMonthlyWage" value="55000" min="0" step="1000" />
+            <div class="hint">含本薪、全勤、經常性津貼與加班費</div>
+          </div>
+          <div class="field">
+            <label for="actualNoticeGiven">雇主實際提前預告天數</label>
+            <input type="number" id="actualNoticeGiven" value="0" min="0" max="90" />
+            <div class="hint">當天通知走人請填 0（自動算預告工資）</div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="unusedLeaveDays">未休完特休天數（選填，計入離職總領）</label>
+          <input type="number" id="unusedLeaveDays" value="5" min="0" step="0.5" />
+        </div>
+
+        <h2 style="margin-top:18px;">2. 非自願離職失業給付設定</h2>
+        <div class="row2">
+          <div class="field">
+            <label for="eiCap">就保月投保薪資上限基準</label>
+            <select id="eiCap">
+              <option value="50600">2027 新制上限 NT$50,600（就保脫鉤）</option>
+              <option value="45800">2026 原上限 NT$45,800</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="insuredWage">前 6 個月平均月投保薪資</label>
+            <input type="number" id="insuredWage" value="50600" min="0" step="1000" />
+          </div>
+        </div>
+
+        <div class="row2">
+          <div class="field">
+            <label for="dependents">無工作收入扶養親屬人數</label>
+            <select id="dependents">
+              <option value="0">0 人（發給 60%）</option>
+              <option value="1">1 人（加給 10% → 70%）</option>
+              <option value="2">2 人以上（上限 80%）</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="claimedMonths">預估領幾個月後找到新工作？</label>
+            <input type="number" id="claimedMonths" value="2" min="0" max="9" />
+            <div class="hint">用於試算「提早就業獎助津貼」</div>
+          </div>
+        </div>
+
+        <label class="check-row">
+          <input type="checkbox" id="isOver45" />
+          <span>離職時年滿 45 歲或具身心障礙身分（失業給付最長可領 9 個月）</span>
+        </label>
+      </div>
+
+      <!-- RIGHT: LIVE RESULTS -->
+      <div>
+        <div class="kpis">
+          <div class="kpi highlight">
+            <div class="kpi-l">離職公司應付總額</div>
+            <div class="kpi-v teal" id="kpiEmployerTotal">NT$0</div>
+            <div class="kpi-s" id="kpiSeveranceSub">含資遣費＋預告工資＋特休</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-l">法定離職預告期</div>
+            <div class="kpi-v amber" id="kpiNoticeDays">0 天</div>
+            <div class="kpi-s" id="kpiLatestNotify">最晚提報日：--</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-l">每月失業給付</div>
+            <div class="kpi-v ok" id="kpiMonthlyBenefit">NT$0</div>
+            <div class="kpi-s" id="kpiMaxBenefit">最長領 6 個月</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-l">提早就業獎助津貼</div>
+            <div class="kpi-v" id="kpiEarlyBonus">NT$0</div>
+            <div class="kpi-s" id="kpiEarlySub">剩餘未領月份 × 50% 一次領</div>
+          </div>
+        </div>
+
+        <div class="alert-box" id="tipBanner"></div>
+
+        <div class="panel">
+          <h2>詳細權益試算明細（勞退新制＋就保給付）</h2>
+          <table class="detail">
+            <tbody id="detailBody"></tbody>
+          </table>
+        </div>
+
+        <div class="panel">
+          <h2>一鍵複製：離職信／資遣權益確認／有薪謀職假範本</h2>
+          <div class="tabs">
+            <button type="button" class="tab-btn active" data-script="layoffCheck">🛡️ 遭資遣權益確認與索取證明</button>
+            <button type="button" class="tab-btn" data-script="voluntary">✉️ 自願離職和平通知信</button>
+            <button type="button" class="tab-btn" data-script="jobSearchLeave">📅 請有薪謀職假 LINE 話術</button>
+          </div>
+          <textarea class="script-box" id="scriptOutput" rows="9"></textarea>
+          <div class="actions">
+            <button type="button" class="btn btn-primary" id="copyScriptBtn">📋 複製目前範本</button>
+            <button type="button" class="btn" id="copyReportBtn">📊 複製完整試算文字報告</button>
+          </div>
+          <div class="toast" id="toastMsg"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="cta-box">
+      <div>
+        <h3>準備年後轉職談薪，或想把資遣費與 2027 緊急預備金規劃到位？</h3>
+        <p>帶走 <strong>2027 台灣上班族年終／轉職談薪／年度存錢全套實戰包</strong>：Excel 個人年度預算與緊急預備金自動試算表、轉職談薪與 Offer 比較計算模板、18 套高情商職場溝通話術與離職交接檢核表 — <strong>折扣後只要 $3.75（約 NT$124，原價 $5，自動套用 75 折碼 <code>LAUNCH25</code>）</strong>，一次買斷永久可用。</p>
+      </div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <a class="btn btn-amber" href="https://weiwave3.gumroad.com/l/tw-2027-career-reset/LAUNCH25" target="_blank" rel="noopener">查看 2027 轉職實戰包 ($3.75) →</a>
+        <a class="btn" href="https://wei1212wei.github.io/job-offer-comparator/">⚖️ 免費 Offer 比較器</a>
+      </div>
+    </div>
+
+    <footer>
+      <div>MIT 開源・100% 純本機運算零上傳（試算僅供參考，勞資爭議請洽各縣市勞工局或 1955 專線）· <a href="https://github.com/wei1212wei/tw-severance-calc" target="_blank" rel="noopener">GitHub 原始碼</a></div>
+      <div>
+        台灣職場免費工具：
+        <a href="https://wei1212wei.github.io/tw-year-end-calc/">年終與特休</a> ·
+        <a href="https://wei1212wei.github.io/tw-salary-calc/">實領薪資＆加班費</a> ·
+        <a href="https://wei1212wei.github.io/tw-rent-electricity-calc/">租屋電費＆省稅</a> ·
+        <a href="https://wei1212wei.github.io/tw-id-watermark/">證件防盜浮水印</a>
+      </div>
+    </footer>
+  </div>
+
+  <script type="module">
+    import { diffTenureYMD, subtractDaysIso, calculateTaiwanSeverance, buildScripts } from './calc.js';
+
+    const $ = (id) => document.getElementById(id);
+    const fmt = (n) => `NT$${Math.round(n || 0).toLocaleString('zh-TW')}`;
+    let activeScriptKey = 'layoffCheck';
+    let lastResult = null;
+    let lastScripts = null;
+
+    function showToast(msg) {
+      const el = $('toastMsg');
+      el.textContent = msg;
+      setTimeout(() => { if (el.textContent === msg) el.textContent = ''; }, 3000);
+    }
+
+    function syncDatesToYmd() {
+      const d = diffTenureYMD($('startDate').value, $('endDate').value);
+      if (d.valid) {
+        $('years').value = d.years;
+        $('months').value = d.months;
+        $('days').value = d.days;
+      }
+      update();
+    }
+
+    function update() {
+      const res = calculateTaiwanSeverance({
+        years: $('years').value,
+        months: $('months').value,
+        days: $('days').value,
+        avgMonthlyWage: $('avgMonthlyWage').value,
+        actualNoticeGiven: $('actualNoticeGiven').value,
+        unusedLeaveDays: $('unusedLeaveDays').value,
+        eiCap: $('eiCap').value,
+        insuredWage: $('insuredWage').value,
+        dependents: $('dependents').value,
+        isOver45OrDisabled: $('isOver45').checked,
+        claimedMonthsBeforeNewJob: $('claimedMonths').value,
+      });
+      lastResult = res;
+
+      const leaveDate = $('endDate').value;
+      const latestNotify = leaveDate && res.statutoryNoticeDays > 0
+        ? subtractDaysIso(leaveDate, res.statutoryNoticeDays)
+        : '無須預告（未滿 3 個月）';
+
+      $('kpiEmployerTotal').textContent = fmt(res.totalEmployerPayout);
+      $('kpiSeveranceSub').textContent = `資遣費 ${fmt(res.severancePay)} ＋ 預告工資 ${fmt(res.noticePay)}`;
+      $('kpiNoticeDays').textContent = `${res.statutoryNoticeDays} 天`;
+      $('kpiLatestNotify').textContent = res.statutoryNoticeDays > 0 ? `最晚提報日：${latestNotify}` : '未滿 3 個月無須預告';
+      $('kpiMonthlyBenefit').textContent = fmt(res.monthlyUnemploymentBenefit);
+      $('kpiMaxBenefit').textContent = `給付率 ${res.benefitRatePct}% · 最長 ${res.maxBenefitMonths} 個月（最高 ${fmt(res.maxTotalUnemploymentBenefit)}）`;
+      $('kpiEarlyBonus').textContent = fmt(res.earlyReemploymentBonus);
+      $('kpiEarlySub').textContent = `領 ${res.claimedMonthsBeforeNewJob} 個月後就業，剩 ${res.remainingMonths} 個月折半一次領`;
+
+      const tip = $('tipBanner');
+      if (res.shortNoticeDays > 0) {
+        tip.textContent = `⚠️ 權益提醒：雇主未足額提前 ${res.statutoryNoticeDays} 天預告（尚少 ${res.shortNoticeDays} 天），依法須補發預告工資 ${fmt(res.noticePay)}！且預告期間每週享有 2 天有薪謀職假，務必索取「非自願離職證明書」，切勿誤簽自願離職同意書。`;
+      } else {
+        tip.textContent = `💡 權益提醒：資遣費依法須於離職後 30 日內發放。預告期間每週享有 ${res.paidJobSearchDaysPerWeek} 天有薪謀職假；如領滿 1 個月以上失業給付前找到新工作且加保滿 3 個月，可再申請提早就業獎助津貼 ${fmt(res.earlyReemploymentBonus)}！`;
+      }
+
+      const rows = [
+        ['換算年資（勞退新制日數/30 公式）', `${res.years} 年 ${res.months} 個月 ${res.days} 天（${res.tenureYearsDecimal.toFixed(4)} 年）`],
+        ['新制資遣費基數（最高 6 個月）', `${res.cappedBaseMonths.toFixed(4)} 個月${res.isSeveranceCapped ? '（已達 6 個月上限）' : ''}`],
+        ['勞退新制資遣費', fmt(res.severancePay)],
+        [`預告工資（短少 ${res.shortNoticeDays} 天 × 日薪 ${fmt(res.dailyWage)}）`, fmt(res.noticePay)],
+        [`未休特休折現（${res.unusedLeaveDays} 天）`, fmt(res.unusedLeavePay)],
+        ['就保採計月投保薪資（上限 ' + fmt(res.eiCap) + '）', fmt(res.effectiveInsuredWage)],
+        [`非自願離職每月失業給付（${res.benefitRatePct}%）`, `${fmt(res.monthlyUnemploymentBenefit)} / 月`],
+        [`失業給付領滿總額（最長 ${res.maxBenefitMonths} 個月）`, fmt(res.maxTotalUnemploymentBenefit)],
+        [`提早就業獎助津貼（已領 ${res.claimedMonthsBeforeNewJob} 個月後重返職場滿 3 個月）`, fmt(res.earlyReemploymentBonus)],
+      ];
+
+      $('detailBody').innerHTML = rows.map(([k, v]) => `<tr><td>${k}</td><td class="num">${v}</td></tr>`).join('')
+        + `<tr class="total"><td>離職時雇主應付合計（資遣費＋預告工資＋未休特休）</td><td class="num">${fmt(res.totalEmployerPayout)}</td></tr>`;
+
+      lastScripts = buildScripts(res, leaveDate);
+      $('scriptOutput').value = lastScripts[activeScriptKey];
+    }
+
+    $('startDate').addEventListener('change', syncDatesToYmd);
+    $('endDate').addEventListener('change', syncDatesToYmd);
+    ['years', 'months', 'days', 'avgMonthlyWage', 'actualNoticeGiven', 'unusedLeaveDays', 'eiCap', 'insuredWage', 'dependents', 'claimedMonths', 'isOver45']
+      .forEach((id) => {
+        $(id).addEventListener('input', update);
+        $(id).addEventListener('change', update);
+      });
+
+    document.querySelectorAll('.tab-btn[data-script]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn[data-script]').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        activeScriptKey = btn.dataset.script;
+        if (lastScripts) $('scriptOutput').value = lastScripts[activeScriptKey];
+      });
+    });
+
+    $('copyScriptBtn').addEventListener('click', async () => {
+      await navigator.clipboard.writeText($('scriptOutput').value);
+      showToast('已複製話術範本到剪貼簿！');
+    });
+
+    $('copyReportBtn').addEventListener('click', async () => {
+      if (!lastResult) return;
+      const r = lastResult;
+      const txt = [
+        `【2027 台灣資遣費與失業給付試算摘要】`,
+        `年資：${r.years} 年 ${r.months} 個月 ${r.days} 天（新制基數 ${r.cappedBaseMonths.toFixed(4)} 個月）`,
+        `新制資遣費：${fmt(r.severancePay)}`,
+        `預告工資（法定 ${r.statutoryNoticeDays} 天，短少 ${r.shortNoticeDays} 天）：${fmt(r.noticePay)}`,
+        `未休特休折現（${r.unusedLeaveDays} 天）：${fmt(r.unusedLeavePay)}`,
+        `離職公司應付合計：${fmt(r.totalEmployerPayout)}`,
+        `每月失業給付（${r.benefitRatePct}%，就保基準 ${fmt(r.effectiveInsuredWage)}）：${fmt(r.monthlyUnemploymentBenefit)}／月（最長 ${r.maxBenefitMonths} 個月）`,
+        `提早就業獎助津貼（領 ${r.claimedMonthsBeforeNewJob} 個月後再就業）：${fmt(r.earlyReemploymentBonus)}`,
+        `試算工具（純本機零上傳）：https://wei1212wei.github.io/tw-severance-calc/`,
+      ].join('\n');
+      await navigator.clipboard.writeText(txt);
+      showToast('已複製完整試算報告！');
+    });
+
+    syncDatesToYmd();
+  </script>
+</body>
+</html>
